@@ -15,28 +15,32 @@ inputs:
     description: Release version
     required: true
   upload_sourcemaps:
-    description: Whether to upload source maps from the build directory
+    description: Whether to upload source maps from sourcemaps_path
     required: false
     default: "true"
+  sourcemaps_path:
+    description: Directory to upload source maps from
+    required: false
+    default: build
 
 runs:
   using: "composite"
   steps:
     - name: Install Sentry CLI
       shell: bash
-      run: curl -sL https://sentry.io/get-cli/ | bash
+      run: curl -fsS https://cli.sentry.dev/install | bash
 
     - name: Create and publish release
       shell: bash
       run: |
-        sentry-cli releases new "${{ inputs.version }}"
+        sentry release create "${{ inputs.version }}"
 
         if [[ "${{ inputs.upload_sourcemaps }}" == "true" ]];
         then
-          sentry-cli sourcemaps upload build --release "${{ inputs.version }}"
+          sentry sourcemap upload "${{ inputs.sourcemaps_path }}" --release "${{ inputs.version }}" --allow-empty
         fi
 
-        sentry-cli releases finalize "${{ inputs.version }}"
+        sentry release finalize "${{ inputs.version }}"
       env:
         SENTRY_AUTH_TOKEN: ${{ inputs.api_key }}
         SENTRY_ORG: ${{ inputs.organization }}

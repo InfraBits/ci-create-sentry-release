@@ -15,4 +15,5 @@ Create a sentry release for a given project.
           project: example-project
           version: v1.0.0
           upload_sourcemaps: true
+          sourcemaps_path: build
 ```
